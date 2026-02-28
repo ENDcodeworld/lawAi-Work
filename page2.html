@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>法智通 · AI问答</title>
+    <style>
+        /* ========== 全局样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* 默认浅色主题变量 */
+        :root {
+            --bg-color: #f9fafb;
+            --surface-color: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --accent-color: #F97316;
+            --accent-hover: #e07b3a;
+            --header-bg: #ffffff;
+            --chat-bg: #ffffff;
+            --user-bubble: #F97316;
+            --ai-bubble: #eef2ff;
+            --sidebar-bg: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* 深色主题变量 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #111827;
+                --surface-color: #1f2937;
+                --text-primary: #f9fafb;
+                --text-secondary: #9ca3af;
+                --border-color: #374151;
+                --accent-color: #F97316;
+                --accent-hover: #e07b3a;
+                --header-bg: #1f2937;
+                --chat-bg: #1f2937;
+                --user-bubble: #F97316;
+                --ai-bubble: #374151;
+                --sidebar-bg: #1f2937;
+                --shadow: 0 4px 12px rgba(0,0,0,0.3);
+            }
+        }
+
+        /* 手动深色类 */
+        body.dark-theme {
+            --bg-color: #111827;
+            --surface-color: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+            --accent-color: #F97316;
+            --accent-hover: #e07b3a;
+            --header-bg: #1f2937;
+            --chat-bg: #1f2937;
+            --user-bubble: #F97316;
+            --ai-bubble: #374151;
+            --sidebar-bg: #1f2937;
+            --shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== 侧边栏样式 ========== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+        .sidebar.open {
+            left: 0;
+        }
+        .sidebar-header {
+            padding: 0 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sidebar-header h3 {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+        .new-chat-sidebar {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .conversation-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .conversation-item {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+        .conversation-item:hover {
+            background: var(--border-color);
+        }
+        .conversation-item.active {
+            border-left: 4px solid var(--accent-color);
+            background: var(--ai-bubble);
+        }
+        .conv-title {
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+        .delete-conv {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            padding: 4px;
+        }
+        .delete-conv:hover {
+            color: #ef4444;
+        }
+
+        /* 遮罩层 */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            flex: 1;
+            transition: margin-left 0.3s;
+            margin-left: 0;
+        }
+        @media (min-width: 768px) {
+            .sidebar {
+                left: 0;
+            }
+            .sidebar.open {
+                left: 0;
+            }
+            .main-content {
+                margin-left: 260px;
+            }
+        }
+
+        .header {
+            background: var(--header-bg);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .menu-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            background: none;
+            border: none;
+        }
+        .back-btn {
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: var(--text-secondary);
+        }
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1E3A8A;
+            flex: 1;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 快速标签 */
+        .quick-tags {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px 0 16px;
+            margin-bottom: 20px;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tag {
+            background: var(--border-color);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .tag:hover {
+            background: var(--text-secondary);
+        }
+
+        /* 付费提示 */
+        #payPrompt {
+            display: none;
+            text-align: center;
+            margin-bottom: 10px;
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 8px;
+            color: #b45309;
+        }
+        body.dark-theme #payPrompt {
+            background: #2d2d2d;
+            color: #fbbf24;
+        }
+
+        /* 聊天区域 */
+        .chat-container {
+            background: var(--chat-bg);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: background 0.3s;
+        }
+        .message {
+            display: flex;
+            margin-bottom: 8px;
+            animation: fadeIn 0.3s ease;
+        }
+        .message.user {
+            justify-content: flex-end;
+        }
+        .bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            position: relative;
+        }
+        .user .bubble {
+            background: var(--user-bubble);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .ai .bubble {
+            background: var(--ai-bubble);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+        /* 加载动画 */
+        .typing-indicator {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--text-secondary);
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+        /* 重试按钮 */
+        .retry-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            margin-left: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .retry-btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        /* 输入区域 */
+        .input-area {
+            display: flex;
+            gap: 12px;
+            background: var(--surface-color);
+            padding: 12px 20px;
+            border-radius: 40px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            bottom: 20px;
+            transition: background 0.3s;
+        }
+        textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 8px 0;
+            font-size: 1rem;
+            max-height: 120px;
+            background: transparent;
+            color: var(--text-primary);
+        }
+        .voice-btn {
+            background: var(--border-color);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: background 0.2s;
+        }
+        .voice-btn.recording {
+            background: #ef4444;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .send-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .send-btn:disabled {
+            background: var(--border-color);
+            cursor: not-allowed;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 20px;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+    <!-- 百度统计 -->
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?你的统计ID"; // 替换为你的百度统计ID
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+</head>
+<body>
+<!-- 侧边栏 -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h3>历史对话</h3>
+        <button class="new-chat-sidebar" id="newChatSidebarBtn">+ 新对话</button>
+    </div>
+    <div class="conversation-list" id="conversationList">
+        <!-- 动态加载 -->
+    </div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- 主内容 -->
+<div class="main-content" id="mainContent">
+    <div class="header">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <a href="index.html" class="back-btn">←</a>
+        <h1 id="headerTitle">AI法律问答 · 免费版 (剩余5次)</h1>
+        <button class="theme-toggle" id="themeToggle">🌓</button>
+    </div>
+
+    <div class="container">
+        <div class="quick-tags">
+            <span class="tag">拖欠工资</span>
+            <span class="tag">辞退赔偿</span>
+            <span class="tag">试用期被辞</span>
+            <span class="tag">失业金</span>
+            <span class="tag">加班费</span>
+            <span class="tag">没签合同</span>
+        </div>
+
+        <div id="payPrompt">
+            <p>免费次数已用完，<a href="page7.html?product=vip" style="color: #F97316; font-weight: 600;">开通会员</a> 享无限次咨询</p>
+        </div>
+
+        <div class="chat-container" id="chatBox">
+            <!-- 消息将动态插入 -->
+        </div>
+
+        <div class="input-area">
+            <textarea id="userInput" placeholder="例如：老板拖欠我两个月工资，怎么办？" rows="1"></textarea>
+            <button class="voice-btn" id="voiceBtn">🎤</button>
+            <button class="send-btn" id="sendBtn">➤</button>
+        </div>
+
+        <div class="footer-note">
+            ⭐ <a href="page7.html?product=vip">开通会员</a> 享无限次咨询 + 优先响应
+        </div>
+    </div>
+</div>
+
+<!-- 免责声明 -->
+<div style="background: #f3f4f6; padding: 12px; text-align: center; font-size: 0.8rem; color: #6b7280; border-top: 1px solid #e5e7eb;">
+    ⚠️ 免责声明：AI回答仅供参考，不构成正式法律意见。重大事项请咨询专业律师。
+</div>
+
+<script>
+    // ========== 全局变量 ==========
+    let conversations = [];           // 对话列表 [{ id, title, messages }]
+    let currentConversationId = null;
+    let count = 5;                    // 免费剩余次数
+    let isRecording = false;
+    let recognition = null;
+
+    // DOM 元素
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const menuBtn = document.getElementById('menuBtn');
+    const mainContent = document.getElementById('mainContent');
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const headerTitle = document.getElementById('headerTitle');
+    const payPrompt = document.getElementById('payPrompt');
+    const conversationList = document.getElementById('conversationList');
+    const themeToggle = document.getElementById('themeToggle');
+
+    // ========== 初始化 ==========
+    function loadData() {
+        // 加载对话列表
+        const saved = localStorage.getItem('conversations');
+        if (saved) {
+            conversations = JSON.parse(saved);
+        } else {
+            // 默认对话
+            conversations = [{
+                id: Date.now().toString(),
+                title: '新对话',
+                messages: [
+                    { role: 'system', content: '你是一个专门帮助打工人解决职场法律问题的AI助手，尤其擅长工资纠纷、辞退赔偿、失业金等问题。在回答开始时，请先说一句“AI生成内容仅供参考，建议咨询专业律师。”。在回答的最后，请引用相关的《劳动合同法》具体条款原文（如果适用），并说明是第几条。回答要步骤清晰，语气温暖。' }
+                ]
+            }];
+        }
+
+        // 加载当前对话ID
+        const currentId = localStorage.getItem('currentConversationId');
+        if (currentId && conversations.some(c => c.id === currentId)) {
+            currentConversationId = currentId;
+        } else {
+            currentConversationId = conversations[0].id;
+        }
+
+        // 加载剩余次数
+        const savedCount = localStorage.getItem('chatCount');
+        if (savedCount !== null) count = parseInt(savedCount);
+
+        // 渲染侧边栏
+        renderConversations();
+        // 切换到当前对话
+        switchConversation(currentConversationId, false); // 不保存
+    }
+
+    function saveData() {
+        localStorage.setItem('conversations', JSON.stringify(conversations));
+        localStorage.setItem('currentConversationId', currentConversationId);
+        localStorage.setItem('chatCount', count);
+    }
+
+    // ========== 侧边栏渲染 ==========
+    function renderConversations() {
+        conversationList.innerHTML = '';
+        conversations.forEach(conv => {
+            const div = document.createElement('div');
+            div.className = `conversation-item ${conv.id === currentConversationId ? 'active' : ''}`;
+            div.dataset.id = conv.id;
+            div.innerHTML = `
+                    <span class="conv-title">${conv.title}</span>
+                    <span class="delete-conv" onclick="deleteConversation('${conv.id}', event)">🗑️</span>
+                `;
+            div.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('delete-conv')) {
+                    switchConversation(conv.id);
+                }
+            });
+            conversationList.appendChild(div);
+        });
+    }
+
+    // 切换对话
+    function switchConversation(convId, save = true) {
+        const conv = conversations.find(c => c.id === convId);
+        if (!conv) return;
+        currentConversationId = convId;
+        // 重新渲染聊天区域
+        renderMessages(conv.messages);
+        if (save) saveData();
+        // 更新侧边栏激活样式
+        renderConversations();
+    }
+
+    // 渲染消息
+    function renderMessages(messages) {
+        chatBox.innerHTML = '';
+        messages.forEach(msg => {
+            if (msg.role !== 'system') {
+                addMessageToChat(msg.content, msg.role === 'user');
+            }
+        });
+        if (messages.length === 1) { // 只有system消息
+            addMessageToChat('你好，我是法智通AI助手。有什么职场法律问题可以问我？', false);
+        }
+    }
+
+    function addMessageToChat(text, isUser) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${isUser ? 'user' : 'ai'} fade-in`;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerText = text;
+        msgDiv.appendChild(bubble);
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // 添加用户消息并返回消息对象（用于后续更新）
+    function addUserMessage(text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message user fade-in';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerText = text;
+        msgDiv.appendChild(bubble);
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return bubble;
+    }
+
+    // 创建AI消息占位（返回bubble和整个div）
+    function createAIMessagePlaceholder() {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message ai fade-in';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        // 显示闪烁光标
+        const cursor = document.createElement('span');
+        cursor.className = 'typing-indicator';
+        bubble.appendChild(cursor);
+        msgDiv.appendChild(bubble);
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return { bubble, msgDiv };
+    }
+
+    // 更新AI消息内容
+    function updateAIMessage(bubble, text) {
+        bubble.innerHTML = ''; // 清除光标
+        bubble.innerText = text;
+    }
+
+    // 在AI消息旁添加重试按钮
+    function addRetryButton(msgDiv, userMessageContent) {
+        const retryBtn = document.createElement('button');
+        retryBtn.className = 'retry-btn';
+        retryBtn.innerText = '重试';
+        retryBtn.onclick = () => {
+            // 移除当前AI消息
+            msgDiv.remove();
+            // 重新发送用户消息
+            sendMessage(userMessageContent);
+        };
+        msgDiv.querySelector('.bubble').appendChild(retryBtn);
+    }
+
+    // ========== 发送消息 ==========
+    async function sendMessage(question) {
+        if (!question) return;
+
+        // 检查次数
+        if (count <= 0) {
+            payPrompt.style.display = 'block';
+            return;
+        }
+
+        // 添加用户消息
+        addUserMessage(question);
+        userInput.value = '';
+        userInput.style.height = 'auto';
+
+        // 减少次数
+        count--;
+        updateHeader();
+
+        // 获取当前对话的消息列表
+        const conv = conversations.find(c => c.id === currentConversationId);
+        conv.messages.push({ role: 'user', content: question });
+
+        // 创建AI占位
+        const { bubble, msgDiv } = createAIMessagePlaceholder();
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: conv.messages })
+            });
+
+            if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let fullReply = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
+                const lines = chunk.split('\n');
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        const dataStr = line.slice(6);
+                        if (dataStr === '[DONE]') continue;
+                        try {
+                            const data = JSON.parse(dataStr);
+                            const delta = data.choices?.[0]?.delta;
+                            if (delta && delta.content) {
+                                fullReply += delta.content;
+                                updateAIMessage(bubble, fullReply);
+                            }
+                        } catch (e) {
+                            console.warn('解析错误:', e);
+                        }
+                    }
+                }
+            }
+
+            // 流结束，保存完整回复
+            conv.messages.push({ role: 'assistant', content: fullReply });
+            // 更新对话标题（取用户消息前几个字）
+            conv.title = question.substring(0, 20) + (question.length > 20 ? '...' : '');
+            saveData();
+            renderConversations();
+
+        } catch (error) {
+            console.error('请求失败:', error);
+            updateAIMessage(bubble, '抱歉，回答时出现错误。');
+            addRetryButton(msgDiv, question);
+            // 记录错误日志（可发送到后端）
+            const errorLog = { time: new Date().toISOString(), error: error.message, question };
+            let logs = JSON.parse(localStorage.getItem('errorLogs') || '[]');
+            logs.push(errorLog);
+            localStorage.setItem('errorLogs', JSON.stringify(logs));
+        }
+    }
+
+    // 更新头部次数显示
+    function updateHeader() {
+        headerTitle.innerText = `AI法律问答 · 免费版 (剩余${count}次)`;
+        if (count <= 0) payPrompt.style.display = 'block';
+        else payPrompt.style.display = 'none';
+        saveData();
+    }
+
+    // ========== 新对话 ==========
+    function newConversation() {
+        const newId = Date.now().toString();
+        const newConv = {
+            id: newId,
+            title: '新对话',
+            messages: [
+                { role: 'system', content: '你是一个专门帮助打工人解决职场法律问题的AI助手，尤其擅长工资纠纷、辞退赔偿、失业金等问题。在回答开始时，请先说一句“AI生成内容仅供参考，建议咨询专业律师。”。在回答的最后，请引用相关的《劳动合同法》具体条款原文（如果适用），并说明是第几条。回答要步骤清晰，语气温暖。' }
+            ]
+        };
+        conversations.push(newConv);
+        saveData();
+        switchConversation(newId);
+    }
+
+    // 删除对话
+    window.deleteConversation = function(id, event) {
+        event.stopPropagation();
+        if (conversations.length === 1) {
+            alert('至少保留一个对话');
+            return;
+        }
+        conversations = conversations.filter(c => c.id !== id);
+        if (currentConversationId === id) {
+            switchConversation(conversations[0].id);
+        } else {
+            renderConversations();
+        }
+        saveData();
+    };
+
+    // ========== 语音输入 ==========
+    function initSpeech() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            voiceBtn.style.display = 'none';
+            return;
+        }
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'zh-CN';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = (event) => {
+            let transcript = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+            }
+            userInput.value = transcript;
+            userInput.style.height = 'auto';
+            userInput.style.height = userInput.scrollHeight + 'px';
+        };
+
+        recognition.onerror = (event) => {
+            console.error('语音识别错误:', event.error);
+            isRecording = false;
+            voiceBtn.classList.remove('recording');
+        };
+
+        recognition.onend = () => {
+            isRecording = false;
+            voiceBtn.classList.remove('recording');
+        };
+
+        voiceBtn.addEventListener('mousedown', () => {
+            if (!isRecording) {
+                recognition.start();
+                isRecording = true;
+                voiceBtn.classList.add('recording');
+            }
+        });
+
+        voiceBtn.addEventListener('mouseup', () => {
+            if (isRecording) {
+                recognition.stop();
+            }
+        });
+
+        voiceBtn.addEventListener('mouseleave', () => {
+            if (isRecording) {
+                recognition.stop();
+            }
+        });
+    }
+
+    // ========== 键盘焦点处理 ==========
+    userInput.addEventListener('focus', () => {
+        setTimeout(() => {
+            userInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+    });
+
+    // ========== 深色模式切换 ==========
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-theme');
+    });
+
+    // ========== 侧边栏控制 ==========
+    menuBtn.addEventListener('click', () => {
+        sidebar.classList.add('open');
+        overlay.classList.add('show');
+    });
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+    });
+
+    // ========== 事件绑定 ==========
+    sendBtn.addEventListener('click', () => {
+        const question = userInput.value.trim();
+        if (question) sendMessage(question);
+    });
+
+    userInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendBtn.click();
+        }
+    });
+
+    document.querySelectorAll('.tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+            userInput.value = tag.innerText;
+            userInput.focus();
+        });
+    });
+
+    document.getElementById('newChatSidebarBtn').addEventListener('click', () => {
+        newConversation();
+        // 移动端自动关闭侧边栏
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+    });
+
+    // 初始化
+    loadData();
+    initSpeech();
+    updateHeader();
+
+    // ========== 邀请链接处理 ==========
+    (function() {
+        // 从URL获取邀请人ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const inviter = urlParams.get('inviter');
+        if (inviter) {
+            // 记录邀请关系（简单实现：赠送免费次数）
+            let invited = localStorage.getItem('invited');
+            if (!invited) {
+                count += 1; // 新用户增加1次
+                localStorage.setItem('invited', 'true');
+                // 同时给邀请人增加次数（需要后端，此处模拟）
+                // 可发送请求到后端记录
+                console.log('通过邀请链接访问，赠送1次');
+            }
+        }
+    })();
+</script>
+</body>
+</html>

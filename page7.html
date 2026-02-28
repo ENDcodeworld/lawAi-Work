@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法智通 · 支付</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f9fafb;
+        }
+        .header {
+            background: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .back-btn {
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #4b5563;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .order-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .order-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .order-total {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #F97316;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .payment-methods {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .method-title {
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .method-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        .method-item.selected {
+            border: 2px solid #F97316;
+            background: #fff7ed;
+        }
+        .method-icon {
+            font-size: 1.8rem;
+        }
+        .method-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        .btn-pay {
+            background: #F97316;
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: background 0.3s, transform 0.1s;
+        }
+        .btn-pay:active {
+            transform: scale(0.98);
+        }
+        .btn-pay:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .secure-note {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-top: 20px;
+        }
+        .qrcode {
+            text-align: center;
+            padding: 20px;
+            background: #f3f4f6;
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+        .qrcode-placeholder {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d1d5db;
+            font-size: 3rem;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <a href="javascript:history.back()" class="back-btn">←</a>
+    <h1>确认订单</h1>
+</div>
+
+<div class="container">
+    <!-- 订单信息 -->
+    <div class="order-card">
+        <div class="order-title">订单信息</div>
+        <div class="order-row">
+            <span>商品：</span>
+            <span><strong id="productName">定制文书 · 劳动仲裁申请书</strong></span>
+        </div>
+        <div class="order-row">
+            <span>单价：</span>
+            <span id="productPrice">39.9元</span>
+        </div>
+        <div class="order-row">
+            <span>数量：</span>
+            <span>1</span>
+        </div>
+        <div class="order-total" id="totalAmount">
+            实付：39.9元
+        </div>
+    </div>
+
+    <!-- 支付方式 -->
+    <div class="payment-methods">
+        <div class="method-title">选择支付方式</div>
+        <div class="method-item selected" data-method="wechat">
+            <div class="method-icon">💚</div>
+            <div class="method-name">微信支付</div>
+            <div>✓</div>
+        </div>
+        <div class="method-item" data-method="alipay">
+            <div class="method-icon">💙</div>
+            <div class="method-name">支付宝</div>
+            <div></div>
+        </div>
+    </div>
+
+    <!-- 支付二维码（微信支付示例） -->
+    <div id="wechat-qr" class="qrcode">
+        <div class="qrcode-placeholder">
+            📱
+        </div>
+        <p style="margin-top: 12px;">打开微信扫一扫付款</p>
+    </div>
+
+    <div id="alipay-qr" class="qrcode" style="display: none;">
+        <div class="qrcode-placeholder">
+            📱
+        </div>
+        <p style="margin-top: 12px;">打开支付宝扫一扫付款</p>
+    </div>
+
+    <button class="btn-pay" id="payBtn">确认支付</button>
+    <div class="secure-note">🔒 付款信息受加密保护 · 交易安全</div>
+</div>
+
+<script>
+    // 切换支付方式
+    const methods = document.querySelectorAll('.method-item');
+    const wechatQr = document.getElementById('wechat-qr');
+    const alipayQr = document.getElementById('alipay-qr');
+
+    methods.forEach(method => {
+        method.addEventListener('click', function() {
+            methods.forEach(m => m.classList.remove('selected'));
+            this.classList.add('selected');
+            const methodType = this.dataset.method;
+            if (methodType === 'wechat') {
+                wechatQr.style.display = 'block';
+                alipayQr.style.display = 'none';
+            } else {
+                wechatQr.style.display = 'none';
+                alipayQr.style.display = 'block';
+            }
+        });
+    });
+
+    // 修改后的支付按钮点击事件（带加载动画和延迟跳转）
+    document.getElementById('payBtn').addEventListener('click', function() {
+        const params = new URLSearchParams(window.location.search);
+        const product = params.get('product') || 'doc';
+
+        // 禁用按钮，防止重复点击
+        this.disabled = true;
+        const originalText = this.innerText;
+        this.innerText = '支付中...';
+
+        // 模拟支付过程（延迟1.5秒后跳转）
+        setTimeout(() => {
+            // 跳转到成功页，携带商品参数
+            window.location.href = `success.html?product=${product}`;
+        }, 1500);
+    });
+
+    // 从URL获取商品信息
+    const urlParams = new URLSearchParams(window.location.search);
+    const product = urlParams.get('product');
+    if (product === 'doc') {
+        document.getElementById('productName').innerText = '定制文书 · 劳动仲裁申请书';
+        document.getElementById('productPrice').innerText = '39.9元';
+        document.getElementById('totalAmount').innerText = '实付：39.9元';
+        document.getElementById('payBtn').innerText = '确认支付 39.9元';
+    } else if (product === 'consult') {
+        document.getElementById('productName').innerText = '深度咨询 · 维权方案';
+        document.getElementById('productPrice').innerText = '19.9元';
+        document.getElementById('totalAmount').innerText = '实付：19.9元';
+        document.getElementById('payBtn').innerText = '确认支付 19.9元';
+    } else if (product === 'vip') {
+        document.getElementById('productName').innerText = '年度会员';
+        document.getElementById('productPrice').innerText = '99元';
+        document.getElementById('totalAmount').innerText = '实付：99元';
+        document.getElementById('payBtn').innerText = '确认支付 99元';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>法智通 · 法律知识库</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #f9fafb;
+    }
+    .header {
+      background: white;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid #e5e7eb;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .back-btn {
+      font-size: 1.5rem;
+      text-decoration: none;
+      color: #4b5563;
+    }
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1E3A8A;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #111827;
+    }
+    .search-box {
+      margin-bottom: 20px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 40px;
+      border: 1px solid #d1d5db;
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: #F97316;
+    }
+    .tag-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tag-filter span {
+      background: #e5e7eb;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tag-filter span.active {
+      background: #F97316;
+      color: white;
+    }
+    .articles-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .article-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #e5e7eb;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .article-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+      border-color: #F97316;
+    }
+    .article-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #1E3A8A;
+    }
+    .article-summary {
+      color: #4b5563;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .article-meta {
+      display: flex;
+      gap: 16px;
+      color: #9ca3af;
+      font-size: 0.85rem;
+    }
+    .article-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .article-tag {
+      background: #f3f4f6;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: #4b5563;
+    }
+    .article-footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .ai-helper-btn {
+      background: #F97316;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .no-results {
+      text-align: center;
+      padding: 40px;
+      color: #9ca3af;
+    }
+  </style>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?你的统计ID";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+</head>
+<body>
+<div class="header">
+  <a href="index.html" class="back-btn">←</a>
+  <h1>法律知识库</h1>
+</div>
+<div class="container">
+  <div class="page-title">📚 所有文章</div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="搜索文章...">
+  </div>
+  <div class="tag-filter" id="tagFilter">
+    <span class="active" data-tag="all">全部</span>
+    <span data-tag="辞退">辞退</span>
+    <span data-tag="工资">工资</span>
+    <span data-tag="加班">加班</span>
+    <span data-tag="试用期">试用期</span>
+    <span data-tag="失业金">失业金</span>
+    <span data-tag="合同">合同</span>
+  </div>
+  <div class="articles-grid" id="articlesList"></div>
+</div>
+
+<!-- 免责声明 -->
+<div style="background: #f3f4f6; padding: 12px; text-align: center; font-size: 0.8rem; color: #6b7280; border-top: 1px solid #e5e7eb;">
+  ⚠️ 免责声明：文章内容仅供参考，不构成法律意见。
+</div>
+
+<script>
+  // 文章数据（可扩充至50+）
+  const articles = [
+    // 辞退类
+    { title: "被公司辞退，这笔钱你一定要拿", summary: "合法辞退拿N或N+1，违法辞退拿2N，详细计算方法+真实案例。", date: "2026-02-20", views: 12000, tags: ["辞退", "赔偿"] },
+    { title: "试用期被辞退，有赔偿吗？", summary: "试用期不是“白用期”，这些情况公司必须赔钱。", date: "2026-02-10", views: 6300, tags: ["试用期", "辞退"] },
+    { title: "公司违法辞退，如何收集证据？", summary: "录音、聊天记录、解除通知…这些证据让你赢在仲裁。", date: "2026-01-15", views: 4100, tags: ["辞退", "证据"] },
+    { title: "被辞退后，如何快速找到新工作？", summary: "心态调整、简历优化、面试技巧…助你顺利过渡。", date: "2026-01-10", views: 2800, tags: ["辞退", "求职"] },
+    // 工资类
+    { title: "老板拖欠工资？3步拿回血汗钱", summary: "从协商到投诉到仲裁，手把手教你维权，附证据清单模板。", date: "2026-02-15", views: 8700, tags: ["工资"] },
+    { title: "加班费怎么算？终于有人讲清楚了", summary: "平时加班1.5倍，周末2倍，节假日3倍，附计算公式。", date: "2026-01-28", views: 4200, tags: ["加班", "工资"] },
+    { title: "公司压一个月工资合法吗？", summary: "工资支付周期规定，什么情况属于违法？", date: "2026-01-20", views: 3900, tags: ["工资"] },
+    // 合同类
+    { title: "没签劳动合同，怎么维权？", summary: "没签合同也能拿双倍工资？这些证据一定要留。", date: "2026-01-20", views: 3800, tags: ["合同"] },
+    { title: "劳动合同中的霸王条款，你中招了吗？", summary: "这些条款无效！教你识别并应对。", date: "2026-01-12", views: 3200, tags: ["合同"] },
+    // 失业金类
+    { title: "失业金怎么领？能领多少？", summary: "失业金申领条件、金额计算、线上申请流程，一次讲透。", date: "2026-02-05", views: 5100, tags: ["失业金"] },
+    // 其他
+    { title: "工伤认定标准与赔偿", summary: "哪些情况算工伤？怎么申请？能赔多少？", date: "2026-01-25", views: 4600, tags: ["工伤"] },
+    { title: "社保断缴有什么影响？", summary: "医保、养老、生育…断缴后怎么办？", date: "2026-01-18", views: 4300, tags: ["社保"] },
+    { title: "职场性骚扰，如何依法维权？", summary: "证据收集、投诉渠道、法律后果。", date: "2026-01-08", views: 2900, tags: ["权益"] },
+    // 继续添加至50+...
+    // 为了节省篇幅，仅展示部分，你可以复制以上格式添加更多。
+  ];
+
+  // 生成所有标签（用于筛选）
+  const allTags = ['全部', ...new Set(articles.flatMap(a => a.tags))];
+
+  let currentTag = '全部';
+  let searchText = '';
+
+  const container = document.getElementById('articlesList');
+  const searchInput = document.getElementById('searchInput');
+  const tagFilterDiv = document.getElementById('tagFilter');
+
+  function renderArticles() {
+    container.innerHTML = '';
+    let filtered = articles;
+
+    // 按标签筛选
+    if (currentTag !== '全部') {
+      filtered = filtered.filter(a => a.tags.includes(currentTag));
+    }
+
+    // 按搜索词筛选
+    if (searchText) {
+      filtered = filtered.filter(a =>
+              a.title.includes(searchText) || a.summary.includes(searchText)
+      );
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="no-results">没有找到相关文章</div>';
+      return;
+    }
+
+    filtered.forEach(article => {
+      const card = document.createElement('div');
+      card.className = 'article-card';
+      card.onclick = () => { location.href = `page5.html?title=${encodeURIComponent(article.title)}`; };
+      card.innerHTML = `
+                <div class="article-title">${article.title}</div>
+                <div class="article-summary">${article.summary}</div>
+                <div class="article-meta">
+                    <span>📅 ${article.date}</span>
+                    <span>👁️ ${article.views} 阅读</span>
+                </div>
+                <div class="article-tags">
+                    ${article.tags.map(tag => `<span class="article-tag">${tag}</span>`).join('')}
+                </div>
+                <div class="article-footer">
+                    <button class="ai-helper-btn" onclick="event.stopPropagation(); openAIChat('${article.title}')">AI助手帮你分析</button>
+                </div>
+            `;
+      container.appendChild(card);
+    });
+  }
+
+  // 点击AI助手按钮，跳转到问答页并自动填充问题
+  window.openAIChat = function(title) {
+    // 跳转到page2.html，并传入文章标题作为默认问题
+    location.href = `page2.html?question=${encodeURIComponent('我想了解：' + title)}`;
+  };
+
+  searchInput.addEventListener('input', function(e) {
+    searchText = e.target.value;
+    renderArticles();
+  });
+
+  // 标签点击事件
+  tagFilterDiv.addEventListener('click', function(e) {
+    if (e.target.tagName === 'SPAN') {
+      document.querySelectorAll('.tag-filter span').forEach(span => span.classList.remove('active'));
+      e.target.classList.add('active');
+      currentTag = e.target.dataset.tag;
+      renderArticles();
+    }
+  });
+
+  renderArticles();
+
+  // 处理从URL传递的搜索参数（可选）
+  const urlParams = new URLSearchParams(window.location.search);
+  const query = urlParams.get('q');
+  if (query) {
+    searchInput.value = query;
+    searchText = query;
+    renderArticles();
+  }
+</script>
+</body>
+</html>

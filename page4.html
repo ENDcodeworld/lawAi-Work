@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法智通 · 仲裁申请书生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f9fafb;
+        }
+        .header {
+            background: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .back-btn {
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #4b5563;
+        }
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1E3A8A;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+        .form-section {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+        .form-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #1E3A8A;
+            border-left: 4px solid #F97316;
+            padding-left: 12px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #F97316;
+            box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+        }
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .request-group {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .request-group h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+        .request-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .request-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        .request-item input[type="number"] {
+            width: 100px;
+        }
+        .add-request-btn {
+            background: #e5e7eb;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-generate {
+            background: #F97316;
+            color: white;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 16px 0;
+        }
+        .preview-section {
+            background: #f3f4f6;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px dashed #9ca3af;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            display: none;
+        }
+        .preview-section.show {
+            display: block;
+        }
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .preview-header h3 {
+            font-size: 1.2rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-copy, .btn-download {
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-copy {
+            background: white;
+            border: 1px solid #d1d5db;
+        }
+        .btn-download {
+            background: #1E3A8A;
+            color: white;
+        }
+        .note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-top: 16px;
+        }
+        .disclaimer {
+            background: #fff3e0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #b45309;
+            border-left: 4px solid #F97316;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <a href="index.html" class="back-btn">←</a>
+    <h1>仲裁申请书生成器</h1>
+</div>
+
+<div class="container">
+    <div class="disclaimer">
+        ⚠️ 本工具根据你填写的信息生成申请书草稿，不构成法律意见。正式提交前建议咨询专业律师。
+    </div>
+
+    <div class="form-section">
+        <h2>申请人信息</h2>
+        <div class="form-group">
+            <label>姓名</label>
+            <input type="text" id="applicantName" placeholder="张三">
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>性别</label>
+                <select id="applicantGender">
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>出生年月</label>
+                <input type="date" id="applicantBirth">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>身份证号</label>
+            <input type="text" id="applicantId" placeholder="******************">
+        </div>
+        <div class="form-group">
+            <label>联系电话</label>
+            <input type="tel" id="applicantPhone" placeholder="13800138000">
+        </div>
+        <div class="form-group">
+            <label>住址</label>
+            <input type="text" id="applicantAddress" placeholder="XX省XX市XX区XX路XX号">
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h2>被申请人信息</h2>
+        <div class="form-group">
+            <label>公司全称</label>
+            <input type="text" id="companyName" placeholder="XX科技有限公司">
+        </div>
+        <div class="form-group">
+            <label>法定代表人</label>
+            <input type="text" id="companyLegal" placeholder="李四">
+        </div>
+        <div class="form-group">
+            <label>公司地址</label>
+            <input type="text" id="companyAddress" placeholder="XX省XX市XX区XX路XX号">
+        </div>
+        <div class="form-group">
+            <label>联系电话（如有）</label>
+            <input type="tel" id="companyPhone" placeholder="010-12345678">
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h2>劳动信息</h2>
+        <div class="row-2">
+            <div class="form-group">
+                <label>入职日期</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="form-group">
+                <label>离职日期（如未离职可不填）</label>
+                <input type="date" id="endDate">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>月平均工资（税前，元）</label>
+            <input type="number" id="salary" placeholder="8000" min="0" step="100">
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h2>仲裁请求</h2>
+        <p style="color: #6b7280; margin-bottom: 12px;">勾选你希望申请的请求，并填写具体金额或内容。</p>
+
+        <div class="request-group">
+            <h3>常见请求</h3>
+            <div class="request-item">
+                <input type="checkbox" id="req1" value="支付拖欠工资">
+                <label for="req1">支付拖欠工资</label>
+                <input type="number" id="req1Amount" placeholder="金额" min="0" step="100" style="width:120px;"> 元
+            </div>
+            <div class="request-item">
+                <input type="checkbox" id="req2" value="支付违法解除劳动合同赔偿金">
+                <label for="req2">支付违法解除劳动合同赔偿金</label>
+                <input type="number" id="req2Amount" placeholder="金额" min="0" step="100" style="width:120px;"> 元
+            </div>
+            <div class="request-item">
+                <input type="checkbox" id="req3" value="支付经济补偿">
+                <label for="req3">支付经济补偿</label>
+                <input type="number" id="req3Amount" placeholder="金额" min="0" step="100" style="width:120px;"> 元
+            </div>
+            <div class="request-item">
+                <input type="checkbox" id="req4" value="支付未休年假工资">
+                <label for="req4">支付未休年假工资</label>
+                <input type="number" id="req4Amount" placeholder="金额" min="0" step="100" style="width:120px;"> 元
+            </div>
+            <div class="request-item">
+                <input type="checkbox" id="req5" value="支付加班费">
+                <label for="req5">支付加班费</label>
+                <input type="number" id="req5Amount" placeholder="金额" min="0" step="100" style="width:120px;"> 元
+            </div>
+        </div>
+
+        <div class="request-group">
+            <h3>其他请求</h3>
+            <textarea id="otherRequests" rows="3" placeholder="例如：要求公司出具离职证明、办理档案转移等"></textarea>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h2>事实与理由</h2>
+        <div class="form-group">
+            <label>简要描述事情经过（尽量详细）</label>
+            <textarea id="facts" rows="6" placeholder="例如：我于2020年3月入职，担任程序员，月薪8000元。2023年5月公司无故将我辞退，未支付任何补偿..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>证据清单（选填）</label>
+            <textarea id="evidence" rows="3" placeholder="例如：1.劳动合同；2.工资银行转账记录；3.解除劳动合同通知书"></textarea>
+        </div>
+    </div>
+
+    <button class="btn-generate" id="generateBtn">生成仲裁申请书</button>
+
+    <div class="preview-section" id="preview">
+        <div class="preview-header">
+            <h3>预览：劳动仲裁申请书</h3>
+            <div class="action-buttons">
+                <button class="btn-copy" id="copyBtn">📋 复制全文</button>
+                <button class="btn-download" id="downloadBtn">⬇️ 下载TXT</button>
+            </div>
+        </div>
+        <div id="docContent" style="background: white; padding: 20px; border-radius: 8px;"></div>
+        <div class="note">* 本文件由AI生成，请核对信息后使用。</div>
+    </div>
+</div>
+
+<script>
+    const generateBtn = document.getElementById('generateBtn');
+    const preview = document.getElementById('preview');
+    const docContent = document.getElementById('docContent');
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+    }
+
+    function generateDocument() {
+        // 获取所有字段
+        const applicantName = document.getElementById('applicantName').value || '[姓名]';
+        const applicantGender = document.getElementById('applicantGender').value;
+        const applicantBirth = document.getElementById('applicantBirth').value ? formatDate(document.getElementById('applicantBirth').value) : '[出生日期]';
+        const applicantId = document.getElementById('applicantId').value || '[身份证号]';
+        const applicantPhone = document.getElementById('applicantPhone').value || '[电话]';
+        const applicantAddress = document.getElementById('applicantAddress').value || '[住址]';
+
+        const companyName = document.getElementById('companyName').value || '[公司名称]';
+        const companyLegal = document.getElementById('companyLegal').value || '[法定代表人]';
+        const companyAddress = document.getElementById('companyAddress').value || '[公司地址]';
+        const companyPhone = document.getElementById('companyPhone').value || '[电话]';
+
+        const startDate = document.getElementById('startDate').value ? formatDate(document.getElementById('startDate').value) : '[入职日期]';
+        const endDate = document.getElementById('endDate').value ? formatDate(document.getElementById('endDate').value) : '[离职日期]';
+        const salary = document.getElementById('salary').value || '[月薪]';
+
+        // 收集请求
+        const requests = [];
+        if (document.getElementById('req1').checked) {
+            const amount = document.getElementById('req1Amount').value;
+            requests.push(`1. 请求裁决被申请人支付拖欠工资 ${amount ? amount + '元' : '[具体金额]'}；`);
+        }
+        if (document.getElementById('req2').checked) {
+            const amount = document.getElementById('req2Amount').value;
+            requests.push(`2. 请求裁决被申请人支付违法解除劳动合同赔偿金 ${amount ? amount + '元' : '[具体金额]'}；`);
+        }
+        if (document.getElementById('req3').checked) {
+            const amount = document.getElementById('req3Amount').value;
+            requests.push(`3. 请求裁决被申请人支付经济补偿 ${amount ? amount + '元' : '[具体金额]'}；`);
+        }
+        if (document.getElementById('req4').checked) {
+            const amount = document.getElementById('req4Amount').value;
+            requests.push(`4. 请求裁决被申请人支付未休年假工资 ${amount ? amount + '元' : '[具体金额]'}；`);
+        }
+        if (document.getElementById('req5').checked) {
+            const amount = document.getElementById('req5Amount').value;
+            requests.push(`5. 请求裁决被申请人支付加班费 ${amount ? amount + '元' : '[具体金额]'}；`);
+        }
+        const other = document.getElementById('otherRequests').value.trim();
+        if (other) {
+            // 将其他请求分行
+            const lines = other.split('\n');
+            lines.forEach((line, index) => {
+                if (line.trim()) {
+                    requests.push(`${requests.length + 1}. ${line.trim()}；`);
+                }
+            });
+        }
+
+        const facts = document.getElementById('facts').value || '[事实与理由]';
+        const evidence = document.getElementById('evidence').value || '（证据清单由用户提供）';
+
+        // 生成申请书正文
+        let doc = '';
+        doc += '劳动仲裁申请书\n\n';
+        doc += '申请人：' + applicantName + '，' + applicantGender + '，' + applicantBirth + '出生\n';
+        doc += '身份证号：' + applicantId + '\n';
+        doc += '住址：' + applicantAddress + '\n';
+        doc += '联系电话：' + applicantPhone + '\n\n';
+        doc += '被申请人：' + companyName + '\n';
+        doc += '法定代表人：' + companyLegal + '\n';
+        doc += '住所地：' + companyAddress + '\n';
+        doc += '联系电话：' + companyPhone + '\n\n';
+        doc += '仲裁请求：\n';
+        if (requests.length === 0) {
+            doc += '（请填写仲裁请求）\n';
+        } else {
+            doc += requests.join('\n') + '\n\n';
+        }
+        doc += '事实与理由：\n';
+        doc += '申请人于' + startDate + '入职被申请人处，担任[职位]，月平均工资' + salary + '元。在职期间，申请人工作勤勉。但被申请人存在以下问题：' + facts + '\n\n';
+        doc += '综上所述，被申请人的行为严重违反《劳动合同法》等相关规定，侵害了申请人的合法权益。为维护自身权益，特向贵委提出仲裁申请，请依法裁决。\n\n';
+        doc += '证据及其来源：\n' + evidence + '\n\n';
+        doc += '此致\n';
+        doc += '[仲裁委员会名称]\n\n';
+        doc += '申请人：' + applicantName + '\n';
+        doc += (document.getElementById('endDate').value ? formatDate(document.getElementById('endDate').value) : '____年__月__日');
+
+        return doc;
+    }
+
+    generateBtn.addEventListener('click', function() {
+        const doc = generateDocument();
+        docContent.innerText = doc;
+        preview.classList.add('show');
+    });
+
+    // 复制功能
+    document.getElementById('copyBtn').addEventListener('click', function() {
+        const text = docContent.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('已复制到剪贴板');
+        }).catch(() => {
+            alert('复制失败，请手动复制');
+        });
+    });
+
+    // 下载TXT
+    document.getElementById('downloadBtn').addEventListener('click', function() {
+        const text = docContent.innerText;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = '仲裁申请书_' + (document.getElementById('applicantName').value || '申请人') + '.txt';
+        link.click();
+        URL.revokeObjectURL(link.href);
+    });
+</script>
+</body>
+</html>

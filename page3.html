@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>法智通 · 赔偿计算器（专业版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f9fafb;
+            padding-bottom: 60px;
+        }
+        .header {
+            background: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .back-btn {
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #4b5563;
+        }
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1E3A8A;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #F97316;
+            box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+        }
+        .btn-calc {
+            background: #F97316;
+            color: white;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 8px 0 24px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn-calc:active {
+            transform: scale(0.98);
+        }
+        .result-box {
+            display: none;
+            margin-top: 20px;
+        }
+        .result-box.show {
+            display: block;
+        }
+        .result-header {
+            background: #eef2ff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .amount-label {
+            font-size: 0.9rem;
+            color: #4b5563;
+            text-align: center;
+        }
+        .amount {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #1E3A8A;
+            text-align: center;
+            line-height: 1.2;
+            margin: 8px 0;
+        }
+        .detail {
+            color: #374151;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title i {
+            color: #F97316;
+        }
+        .explain-box {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid #F97316;
+            margin-bottom: 20px;
+        }
+        .explain-box p {
+            margin-bottom: 12px;
+            color: #374151;
+            line-height: 1.6;
+        }
+        .evidence-list {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .evidence-list h4 {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1E3A8A;
+        }
+        .evidence-list ul {
+            list-style: none;
+        }
+        .evidence-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .evidence-list li:last-child {
+            border-bottom: none;
+        }
+        .evidence-list li:before {
+            content: "✅";
+            color: #10b981;
+        }
+        .case-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .case-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 18px;
+            transition: transform 0.2s;
+        }
+        .case-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+        }
+        .case-title {
+            font-weight: 600;
+            color: #1E3A8A;
+            margin-bottom: 8px;
+        }
+        .case-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+        .case-amount {
+            font-weight: 700;
+            color: #F97316;
+            font-size: 1.2rem;
+        }
+        .case-desc {
+            font-size: 0.95rem;
+            color: #374151;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+        .btn-outline {
+            flex: 1;
+            background: white;
+            border: 1px solid #d1d5db;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            color: #374151;
+        }
+        .btn-solid-small {
+            flex: 1;
+            background: #F97316;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+        .note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-top: 20px;
+        }
+        .disclaimer {
+            background: #fff3e0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #b45309;
+            border-left: 4px solid #F97316;
+        }
+        @media (min-width: 640px) {
+            .case-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="header">
+    <a href="index.html" class="back-btn">←</a>
+    <h1>赔偿计算器 · 专业版</h1>
+</div>
+
+<div class="container">
+    <div class="disclaimer">
+        <i class="fas fa-scale-balanced" style="margin-right: 6px;"></i>
+        计算结果仅供参考，实际赔偿以仲裁或法院裁决为准。本工具不构成法律意见。
+    </div>
+
+    <div class="card">
+        <div class="form-group">
+            <label><i class="fas fa-money-bill-wave" style="color: #F97316; margin-right: 4px;"></i> 你的月平均工资（税前，元）</label>
+            <input type="number" id="salary" placeholder="例如：8000" min="0" step="100">
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-calendar-alt" style="color: #F97316; margin-right: 4px;"></i> 在该公司工作年限</label>
+            <select id="years">
+                <option value="0.5">不满6个月</option>
+                <option value="1">6个月 - 1年</option>
+                <option value="3">1年 - 3年</option>
+                <option value="5">3年 - 5年</option>
+                <option value="8">5年以上</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-gavel" style="color: #F97316; margin-right: 4px;"></i> 辞退/离职原因</label>
+            <select id="reason">
+                <option value="1">协商一致解除</option>
+                <option value="2">被无过失辞退（公司裁员/经营困难）</option>
+                <option value="3">被违法辞退（无故开除）</option>
+                <option value="4">合同到期不续签</option>
+                <option value="5">被迫离职（公司拖欠工资/不缴社保）</option>
+            </select>
+        </div>
+
+        <button class="btn-calc" id="calcBtn"><i class="fas fa-calculator" style="margin-right: 6px;"></i> 计算应得赔偿</button>
+
+        <!-- 计算结果区域（含详细解释、证据清单、案例） -->
+        <div class="result-box" id="resultBox">
+            <div class="result-header">
+                <div class="amount-label">赔偿金额估算</div>
+                <div class="amount" id="amount">0元</div>
+                <div class="detail" id="detail"></div>
+            </div>
+
+            <div class="section-title">
+                <i class="fas fa-info-circle"></i> 详细解释
+            </div>
+            <div class="explain-box" id="explainBox">
+                <!-- 动态填充解释内容 -->
+            </div>
+
+            <div class="section-title">
+                <i class="fas fa-clipboard-list"></i> 证据清单（建议收集）
+            </div>
+            <div class="evidence-list" id="evidenceList">
+                <!-- 动态填充证据列表 -->
+            </div>
+
+            <div class="section-title">
+                <i class="fas fa-balance-scale"></i> 类似案例判决参考
+            </div>
+            <div class="case-grid" id="caseGrid">
+                <!-- 动态填充案例卡片 -->
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-outline" onclick="location.href='page2.html'"><i class="fas fa-comment"></i> 免费咨询</button>
+                <button class="btn-solid-small" onclick="location.href='page7.html?product=consult'"><i class="fas fa-file-signature"></i> 生成维权方案 19.9元</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 免责声明 -->
+<div style="background: #f3f4f6; padding: 12px; text-align: center; font-size: 0.8rem; color: #6b7280; border-top: 1px solid #e5e7eb;">
+    ⚠️ 计算结果仅供参考，具体以法律裁决为准。如需专业法律帮助，请咨询执业律师。
+</div>
+
+<script>
+    // 案例数据库（模拟真实判决）
+    const caseDatabase = [
+        {
+            id: 1,
+            title: "张某与某科技公司劳动争议案",
+            region: "北京朝阳",
+            amount: 58400,
+            reason: 3, // 违法辞退
+            desc: "工作2年8个月，月薪8500元，公司无故辞退。仲裁裁决支付违法解除赔偿金2N=2×3×8500=51000元，另加未休年假工资7400元。",
+            link: "#"
+        },
+        {
+            id: 2,
+            title: "李某与某制造公司劳动争议案",
+            region: "广东深圳",
+            amount: 36000,
+            reason: 1, // 协商一致
+            desc: "工作3年，月薪9000元，协商解除。公司支付经济补偿N=3×9000=27000元，另支付代通知金9000元，合计36000元。",
+            link: "#"
+        },
+        {
+            id: 3,
+            title: "王某与某餐饮公司劳动争议案",
+            region: "上海浦东",
+            amount: 22500,
+            reason: 5, // 被迫离职
+            desc: "工作1年6个月，月薪7500元，因公司拖欠工资被迫离职。仲裁裁决支付经济补偿N=1.5×7500=11250元，另支付拖欠工资11250元。",
+            link: "#"
+        },
+        {
+            id: 4,
+            title: "赵某与某物流公司劳动争议案",
+            region: "浙江杭州",
+            amount: 42000,
+            reason: 2, // 无过失辞退
+            desc: "工作4年，月薪7000元，公司因经营困难裁员。支付经济补偿N=4×7000=28000元，因未提前30天通知，加付代通知金7000元，共35000元，另有加班费7000元。",
+            link: "#"
+        },
+        {
+            id: 5,
+            title: "陈某与某教育机构劳动争议案",
+            region: "四川成都",
+            amount: 31200,
+            reason: 4, // 合同到期不续签
+            desc: "工作2年，月薪7800元，合同到期后公司不续签。支付经济补偿N=2×7800=15600元，另加半个月工资代通知金3900元？(实际应为N或N+1，此处简化)仲裁裁决支付N+1=3×7800=23400元，另有未休年假7800元。",
+            link: "#"
+        }
+    ];
+
+    // 证据清单模板（根据不同情况略有差异，但基础证据相同）
+    const baseEvidence = [
+        "劳动合同（证明劳动关系、工资、岗位）",
+        "工资银行转账记录/工资条（证明工资标准、欠薪事实）",
+        "考勤记录（证明工作时间、加班事实）",
+        "解除劳动合同通知书/辞退证明（证明辞退性质）",
+        "社保缴纳记录（证明社保缴纳情况）",
+        "工作证、打卡记录、工作沟通记录（辅助证明）",
+        "公司工商信息（可在国家企业信用信息公示系统查询）"
+    ];
+
+    // 额外证据（根据原因添加）
+    const extraEvidence = {
+        1: [], // 协商一致，可能需保留协商记录
+        2: ["公司裁员通知/经营困难证明（如财务报表）"],
+        3: ["违法辞退的录音、录像、聊天记录", "证明公司无合法理由的证据"],
+        4: ["合同到期通知书"],
+        5: ["公司拖欠工资的记录/社保未缴证明", "被迫离职通知书（若有）"]
+    };
+
+    // 详细解释模板
+    function getExplanation(reason, months, salary, baseMonths) {
+        const reasonMap = {
+            1: "协商一致解除",
+            2: "无过失辞退（裁员/经营困难）",
+            3: "违法辞退（无故开除）",
+            4: "合同到期不续签",
+            5: "被迫离职（公司拖欠工资/不缴社保）"
+        };
+        const lawMap = {
+            1: "《劳动合同法》第四十六条：用人单位向劳动者提出解除并与劳动者协商一致解除的，应支付经济补偿。",
+            2: "《劳动合同法》第四十六条：用人单位依照本法第四十条规定解除劳动合同的，应支付经济补偿。",
+            3: "《劳动合同法》第八十七条：用人单位违反本法规定解除或者终止劳动合同的，应当依照本法第四十七条规定的经济补偿标准的二倍向劳动者支付赔偿金。",
+            4: "《劳动合同法》第四十六条：除用人单位维持或者提高劳动合同约定条件续订劳动合同，劳动者不同意续订的情形外，依照本法第四十四条第一项规定终止固定期限劳动合同的，应支付经济补偿。",
+            5: "《劳动合同法》第四十六条：用人单位未及时足额支付劳动报酬的，或未依法为劳动者缴纳社会保险费的，劳动者解除劳动合同的，用人单位应支付经济补偿。"
+        };
+
+        let explain = `根据你选择的情况（${reasonMap[reason]}），赔偿计算方式如下：\n`;
+        explain += `- 工作年限折算为 ${months} 个月工资（N）。\n`;
+        if (reason == 3) {
+            explain += `- 违法辞退赔偿标准为 2N，即 ${months} × 2 = ${months*2} 个月工资。\n`;
+        } else {
+            explain += `- 经济补偿标准为 N，即 ${months} 个月工资。\n`;
+        }
+        explain += `- 月工资为 ${salary} 元，因此赔偿金额为 ${salary} × ${months} = ${salary*months} 元。\n`;
+        if (reason == 2 || reason == 4) {
+            explain += `- 注意：若公司未提前30天通知，可能还需支付1个月工资作为代通知金（N+1）。此项需根据实际情况判断。\n`;
+        }
+        explain += `\n法律依据：${lawMap[reason]}`;
+        return explain;
+    }
+
+    // 渲染证据清单
+    function renderEvidence(reason) {
+        const extra = extraEvidence[reason] || [];
+        const list = [...baseEvidence, ...extra];
+        let html = '<ul>';
+        list.forEach(item => {
+            html += `<li>${item}</li>`;
+        });
+        html += '</ul>';
+        return html;
+    }
+
+    // 根据原因筛选案例
+    function filterCases(reason) {
+        // 筛选相关案例（也可随机展示3个，这里筛选reason匹配的，最多3个）
+        const filtered = caseDatabase.filter(c => c.reason === reason).slice(0, 3);
+        // 如果不足3个，补充其他案例
+        if (filtered.length < 3) {
+            const others = caseDatabase.filter(c => c.reason !== reason).slice(0, 3 - filtered.length);
+            return [...filtered, ...others];
+        }
+        return filtered;
+    }
+
+    // 渲染案例卡片
+    function renderCases(cases) {
+        let html = '';
+        cases.forEach(c => {
+            html += `
+                <div class="case-card">
+                    <div class="case-title">${c.title}</div>
+                    <div class="case-meta">
+                        <span><i class="fas fa-map-marker-alt" style="color: #F97316;"></i> ${c.region}</span>
+                        <span class="case-amount">¥${c.amount}</span>
+                    </div>
+                    <div class="case-desc">${c.desc}</div>
+                </div>
+            `;
+        });
+        return html;
+    }
+
+    // 计算函数
+    document.getElementById('calcBtn').addEventListener('click', function() {
+        const salary = parseFloat(document.getElementById('salary').value);
+        if (!salary || salary <= 0) {
+            alert('请输入有效的月平均工资');
+            return;
+        }
+
+        const years = parseFloat(document.getElementById('years').value);
+        const reason = parseInt(document.getElementById('reason').value);
+
+        // 计算N（工作年限折算）
+        let N = 0;
+        if (years < 0.5) N = 0.5;
+        else if (years < 1) N = 1;
+        else N = Math.floor(years); // 简化处理，实际应按满半年算1年规则
+
+        // 根据原因计算赔偿月数
+        let months = N;
+        if (reason === 3) {
+            months = N * 2;
+        }
+
+        const total = salary * months;
+
+        // 显示金额和简要描述
+        document.getElementById('amount').innerText = `¥${total.toFixed(2)}`;
+        const reasonNames = {
+            1: '协商一致解除', 2: '无过失辞退', 3: '违法辞退', 4: '合同到期不续签', 5: '被迫离职'
+        };
+        document.getElementById('detail').innerText = `你属于“${reasonNames[reason]}”，工作年限折算 ${months} 个月工资。`;
+
+        // 显示详细解释
+        document.getElementById('explainBox').innerText = getExplanation(reason, months, salary, N);
+
+        // 显示证据清单
+        document.getElementById('evidenceList').innerHTML = renderEvidence(reason);
+
+        // 显示案例
+        const relatedCases = filterCases(reason);
+        document.getElementById('caseGrid').innerHTML = renderCases(relatedCases);
+
+        // 显示结果区域
+        document.getElementById('resultBox').classList.add('show');
+
+        // 保存到本地历史
+        let calcHistory = JSON.parse(localStorage.getItem('calcHistory')) || [];
+        calcHistory.push({
+            salary: salary,
+            years: document.getElementById('years').options[document.getElementById('years').selectedIndex].text,
+            reason: reasonNames[reason],
+            amount: total.toFixed(2),
+            date: new Date().toLocaleString()
+        });
+        localStorage.setItem('calcHistory', JSON.stringify(calcHistory));
+    });
+</script>
+</body>
+</html>
